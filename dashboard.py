@@ -1,55 +1,3 @@
-# ╔══════════════════════════════════════════════════════════════════╗
-# ║  dashboard.py — ROSM Router OS Manager                          ║
-# ║  Server web Python monolitico — tutto in un unico file.         ║
-# ╠══════════════════════════════════════════════════════════════════╣
-# ║  INDICE  (cerca "§ NOME" per saltare alla sezione)              ║
-# ║  ──────────────────────────────────────────────────────────────  ║
-# ║  § Imports & paths             ~   62   Dipendenze, costanti     ║
-# ║  § Version & changelog         ~   67   APP_VERSION, CHANGELOG   ║
-# ║  § i18n                        ~  834   Dizionario traduzioni     ║
-# ║  § Encryption                  ~ 1442   Fernet / AES-128         ║
-# ║  § Core helpers                ~ 1554   Funzioni di base         ║
-# ║  § Devices store               ~ 1575   devices.json             ║
-# ║  § Discovery & fingerprinting  ~ 1688   Scansione rete           ║
-# ║  § Auth & sessions             ~ 2101   Login, token, sessioni   ║
-# ║  § Role helpers                ~ 2178   Ruoli e permessi         ║
-# ║  § MFA (TOTP)                  ~ 2223   Autenticazione 2FA       ║
-# ║  § Companies & sites           ~ 2283   Aziende, sedi            ║
-# ║  § Runtime state & locks       ~ 2334   Stato globale, lock      ║
-# ║  § Port scanning               ~ 2425   Porte TCP aperte         ║
-# ║  § Routers list builder        ~ 2470   DEVICES + STATE → list   ║
-# ║  § SSH helpers                 ~ 2578   Connessione, info SSH     ║
-# ║  § Custom SSH columns          ~ 2683   Colonne custom via SSH   ║
-# ║  § Backup manager              ~ 2704   Backup automatici        ║
-# ║  § Credential sets             ~ 2711   Set credenziali SSH      ║
-# ║  § SSH script runner           ~ 2953   Esecuzione script SSH    ║
-# ║  § Ping & port scan engine     ~ 3010   Ping parallelo           ║
-# ║  § Upload helpers              ~ 3115   Caricamento file         ║
-# ║  § CSS & design tokens         ~ 3200   COMMON_CSS               ║
-# ║  § Frontend JS                 ~ 3645   MAIN_JS (no f-string)    ║
-# ║  § Tour overlay                ~ 4555   Tour guidato in-app      ║
-# ║  § HTTP server                 ~ 5004   Handler + render_*       ║
-# ║  § Startup                     ~14433   Avvio server             ║
-# ╚══════════════════════════════════════════════════════════════════╝
-#
-#  Per trovare una sezione:  grep -n "§ NOME" dashboard.py
-#  Esempio:                  grep -n "§ Backup" dashboard.py
-#
-# Copyright (C) 2026 Jacopo Cipriani
-#
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
-#
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU General Public License for more details.
-#
-# You should have received a copy of the GNU General Public License
-# along with this program. If not, see <https://www.gnu.org/licenses/>.
-
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import subprocess, threading, time, json, os, re, uuid, hashlib, secrets, socket, ipaddress, sys, select as _select
 from concurrent.futures import ThreadPoolExecutor, as_completed, TimeoutError as FuturesTimeout
@@ -83,10 +31,10 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 # ─────────────────────────────────────────────────────────────────
 # § Version & changelog
 # ─────────────────────────────────────────────────────────────────
-APP_VERSION = "2.0.2"
+APP_VERSION = "1.0"
 APP_STAGE   = ""      # shown after version number in UI
 # GitHub repository used for auto-update checks (public repo — no token needed)
-UPDATE_REPO      = "CiprianiJacopo/ROS-Manager"
+UPDATE_REPO      = "GbertBart/ROS-Manager"
 _UPDATE_BRANCHES = {"stable": "main", "beta": "Beta"}  # channel → branch
 
 def _update_branch() -> str:
@@ -94,7 +42,7 @@ def _update_branch() -> str:
     ch = _app_cfg.get("update_channel", "stable")
     return _UPDATE_BRANCHES.get(ch, "main")
 CHANGELOG = [
-    ("2.0.2", "2026-06-25", [
+    ("1.0", "2026-06-25", [
         "Prima versione distribuita ufficialmente: licenza GPLv3, repository pubblico su GitHub, pacchetti scaricabili da chiunque tramite GitHub Releases.",
         "[Test] Testato su macOS 26.5.1 e Windows 11 Pro 25H2 (build 26200)",
     ]),
@@ -319,7 +267,7 @@ _T_EN: dict = {
     "Il recovery code si trova in Impostazioni, sezione Recovery code (solo da admin). Se perso, l'accesso non e recuperabile.":
         "The recovery code is in Settings, Recovery code section (admin only). If lost, access cannot be recovered.",
     # ── Home page ────────────────────────────────────────────
-    "by Jacopo Cipriani": "by Jacopo Cipriani",
+    "By Gbert Bart Gics": "By Gbert Bart Gics",
     "Changelog": "Changelog",
     # ── Dashboard (main page) ────────────────────────────────
     "Stato": "Status", "Nome": "Name", "IP": "IP", "Modello": "Model",
@@ -975,6 +923,8 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 # § Encryption  (Fernet / AES-128-CBC + HMAC-SHA256)
 # ─────────────────────────────────────────────────────────────────
 import base64 as _b64
+_Fernet = None
+_InvalidToken = None
 try:
     from cryptography.fernet import Fernet as _Fernet, InvalidToken as _InvalidToken
     _FERNET_AVAILABLE = True
@@ -7453,7 +7403,7 @@ html,body{{height:100%;margin:0;display:flex;align-items:center;justify-content:
         color:{'#fff' if LANGUAGE=='en' else 'var(--text2)'};">EN</a>
     </div>
   </div>
-  <div class="login-footer">by Jacopo Cipriani &nbsp;·&nbsp; v{APP_VERSION} {APP_STAGE} &nbsp;·&nbsp; {T("Sessione 24h")}</div>
+  <div class="login-footer">By Gbert Bart Gics &nbsp;·&nbsp; v{APP_VERSION} {APP_STAGE} &nbsp;·&nbsp; {T("Sessione 24h")}</div>
 </div>
 </body>
 </html>"""
@@ -10110,7 +10060,7 @@ html,body{{min-height:100%;margin:0;background:var(--bg);}}
   </div>
 
   <div class="home-footer">
-    ROSM v{APP_VERSION} {APP_STAGE} &nbsp;·&nbsp; by Jacopo Cipriani &nbsp;·&nbsp;
+    ROSM v{APP_VERSION} {APP_STAGE} &nbsp;·&nbsp; By Gbert Bart Gics &nbsp;·&nbsp;
     <a href="#" onclick="document.getElementById('changelogModal').classList.add('open');return false;" style="color:var(--text3);text-decoration:none;">Changelog</a>
     &nbsp;·&nbsp;
     <a href="#" onclick="document.getElementById('creditsModal').style.display='flex';return false;" style="color:var(--text3);text-decoration:none;">Credits</a>
@@ -15858,7 +15808,7 @@ function toggleRTM(){{
 
     <p style="font-size:13px;color:var(--text2);line-height:1.85;
               font-family:var(--sans);margin-bottom:28px;">
-      {"ROSM was born from the need to manage fleets of MikroTik routers without opening Winbox on every single device. Developed and maintained by <strong>Jacopo Cipriani</strong>, an Italian ICT consultant with a passion for network infrastructure — who spends his nights writing code that, he hopes, makes life a little easier for those who work in this sector." if LANGUAGE=="en" else "ROSM nasce dall'esigenza concreta di gestire flotte di router MikroTik senza aprire Winbox su ogni singola macchina. Sviluppato e mantenuto da <strong>Jacopo Cipriani</strong>, consulente ICT italiano con una passione per le infrastrutture di rete — che passa le notti a scrivere codice che, spera, renda la vita un po' piu semplice a chi lavora in questo settore."}
+      {"ROSM was born from the need to manage fleets of MikroTik routers without opening Winbox on every single device. Developed and maintained by <strong>Gbert Bart Gics</strong>, an Italian ICT consultant with a passion for network infrastructure — who spends his nights writing code that, he hopes, makes life a little easier for those who work in this sector." if LANGUAGE=="en" else "ROSM nasce dall'esigenza concreta di gestire flotte di router MikroTik senza aprire Winbox su ogni singola macchina. Sviluppato e mantenuto da <strong>Gbert Bart Gics</strong>, consulente ICT italiano con una passione per le infrastrutture di rete — che passa le notti a scrivere codice che, spera, renda la vita un po' piu semplice a chi lavora in questo settore."}
     </p>
 
     <div style="border-top:1px solid var(--border);margin-bottom:22px;"></div>

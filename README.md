@@ -1,5 +1,3 @@
-[English](README.md) | [Italiano](README_IT.md)
-
 # ROSM — Router OS Manager
 
 ![License](https://img.shields.io/github/license/CiprianiJacopo/ROS-Manager)

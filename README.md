@@ -43,6 +43,11 @@ GPLv3 — see [LICENSE](LICENSE).
 
 ## Support
 
-If ROSM is useful to you, you can [buy the author a beer on Ko-fi](https://ko-fi.com/rosm).
+If you want SCAN this QR
+
+![Donation QR code](https://user87850.na.imgto.link/public/20261229/ade503a23925c151164e67ab-8758.avif)
+![Donation QR code](https://user87850.na.imgto.link/public/20261229/ba8b1d1dacf34b77e64cf041-8759.avif)
+
+For Donation Only!
 
 Questions or feedback: Rosman.mail@icloud.com

@@ -93,8 +93,11 @@ def _save_app_config(cfg):
         json.dump(cfg, f, indent=2)
     os.replace(tmp, CONFIG_FILE)
 
-_app_cfg  = _load_app_config()
-LANGUAGE  = _app_cfg.get("language", "en")   # default: English
+_app_cfg = _load_app_config()
+LANGUAGE = "en"
+if _app_cfg.get("language", "en") != "en":
+    _app_cfg["language"] = "en"
+    _save_app_config(_app_cfg)
 FIRST_RUN_DONE = os.path.exists(FIRST_RUN_FILE)
 
 def _get_local_ip():
@@ -911,9 +914,10 @@ def _translate_log_msg(msg: str) -> str:
 
 def _set_language(lang: str):
     global LANGUAGE
-    LANGUAGE = lang
+    lang = "en"
+    LANGUAGE = "en"
     cfg = _load_app_config()
-    cfg["language"] = lang
+    cfg["language"] = "en"
     _save_app_config(cfg)
 UPLOAD_DIR       = os.path.join(BASE_DIR, "uploads")
 MAX_UPLOAD_SIZE_BYTES = 64 * 1024 * 1024  # RouterOS .npk packages are ~20 MiB
@@ -5095,7 +5099,7 @@ class Handler(BaseHTTPRequestHandler):
         # ── Language switcher (public, before login) ─────────────────
         if parsed.path.startswith("/language/"):
             lang = parsed.path.split("/")[-1]
-            if lang in ("en", "it"):
+            if lang == "en":
                 _set_language(lang)
             ref = self.headers.get("Referer", "/login")
             # Only redirect back to safe local pages
@@ -5680,9 +5684,7 @@ class Handler(BaseHTTPRequestHandler):
         def _p(k): return (params.get(k, [""])[0] or "").strip()
 
         if step == 1:
-            lang = _p("language")
-            if lang in ("en", "it"):
-                _set_language(lang)
+            _set_language("en")
             self.send_response(302)
             self.send_header("Location", "/setup?step=2")
             self.end_headers()
@@ -5804,12 +5806,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def _handle_settings_language(self):
-        length = int(self.headers.get("Content-Length", 0))
-        body   = self.rfile.read(length).decode(errors="replace")
-        params = urllib.parse.parse_qs(body)
-        lang   = (params.get("language", ["en"])[0] or "en").strip()
-        if lang in ("en", "it"):
-            _set_language(lang)
+        _set_language("en")
         session = _get_session(self)
         self.send_response(302)
         self.send_header("Location", "/settings?ok=lang")
@@ -7389,19 +7386,6 @@ html,body{{height:100%;margin:0;display:flex;align-items:center;justify-content:
         {T("Password dimenticata?")}
       </a>
     </div>
-    <!-- Language switcher -->
-    <div style="display:flex;justify-content:center;align-items:center;gap:0;margin-top:18px;
-      border-top:1px solid var(--border);padding-top:14px;">
-      <a href="/language/it" style="padding:4px 14px;font-size:11px;font-weight:700;
-        text-decoration:none;border-radius:5px 0 0 5px;border:1px solid var(--border2);
-        background:{'var(--accent)' if LANGUAGE=='it' else 'transparent'};
-        color:{'#fff' if LANGUAGE=='it' else 'var(--text2)'};">IT</a>
-      <a href="/language/en" style="padding:4px 14px;font-size:11px;font-weight:700;
-        text-decoration:none;border-radius:0 5px 5px 0;border:1px solid var(--border2);
-        border-left:none;
-        background:{'var(--accent)' if LANGUAGE=='en' else 'transparent'};
-        color:{'#fff' if LANGUAGE=='en' else 'var(--text2)'};">EN</a>
-    </div>
   </div>
   <div class="login-footer">By Gbert Bart Gics &nbsp;·&nbsp; v{APP_VERSION} {APP_STAGE} &nbsp;·&nbsp; {T("Sessione 24h")}</div>
 </div>
@@ -7601,7 +7585,7 @@ html,body{{height:100%;margin:0;display:flex;align-items:center;justify-content:
                     "Personalisation, security and system options",
                     [
                         "<strong>Display name</strong>: the name shown next to your avatar in the navbar. It's just cosmetic — it doesn't change your login username.",
-                        "<strong>Language</strong>: switch between Italian and English. The whole interface changes immediately — no reload needed.",
+                        "<strong>Language</strong>: ROSM uses English as its interface language.",
                         "<strong>Dark mode</strong>: the toggle is the first item on the Settings page. Applies instantly to all pages and persists across sessions.",
                         "<strong>Ping interval</strong>: how often ROSM automatically pings every router. The default is 30 seconds. Lower values give more up-to-date status but generate more network traffic. If you have hundreds of routers on a slow link, increase this.",
                         "<strong>Ping history</strong>: how many days of ping data to keep for the Statistics charts. 7 days is fine for a quick overview; 30 days lets you spot recurring outages over time.",
@@ -7796,7 +7780,7 @@ html,body{{height:100%;margin:0;display:flex;align-items:center;justify-content:
                     "Personalizzazione, sicurezza e opzioni di sistema",
                     [
                         "<strong>Nome visualizzato</strong>: il nome mostrato accanto all'icona utente nella navbar. È solo estetico — non cambia il tuo username di login.",
-                        "<strong>Lingua</strong>: passa da Italiano a English. Tutta l'interfaccia cambia immediatamente, senza ricaricare la pagina.",
+                        "<strong>Lingua</strong>: ROSM utilizza English come lingua dell'interfaccia.",
                         "<strong>Dark Mode</strong>: il toggle si trova come prima voce nella pagina Impostazioni. Si attiva subito su tutte le pagine e persiste tra le sessioni.",
                         "<strong>Intervallo ping</strong>: ogni quanti secondi ROSM fa il ping automatico a tutti i router. Il default è 30 secondi. Valori più bassi ti danno uno stato più aggiornato ma generano più traffico di rete. Se hai centinaia di router su un link lento, aumentalo.",
                         "<strong>Storico Ping</strong>: quanti giorni di dati di ping tenere per i grafici nelle Statistiche. 7 giorni va bene per una panoramica rapida; 30 giorni ti permette di identificare interruzioni ricorrenti nel tempo.",
@@ -8606,34 +8590,13 @@ html,body{{height:100%;margin:0;display:flex;align-items:center;justify-content:
         if step == 1:
             body = f"""
 <div class="wz-title">{"Welcome to ROSM" if lang_en else "Benvenuto in ROSM"}</div>
-<p class="wz-sub">{"Choose your interface language. You can change it later in Settings." if lang_en else "Scegli la lingua dell'interfaccia. Potrai cambiarla in seguito nelle Impostazioni."}</p>
-<div class="lang-grid">
-  <label class="lang-card {"lang-sel" if not lang_en else ""}">
-    <input type="radio" name="language" value="it" {"checked" if not lang_en else ""}>
-    <span class="lang-flag" style="font-size:20px;font-weight:800;color:var(--accent);">IT</span>
-    <span class="lang-name">Italiano</span>
-  </label>
-  <label class="lang-card {"lang-sel" if lang_en else ""}">
-    <input type="radio" name="language" value="en" {"checked" if lang_en else ""}>
-    <span class="lang-flag" style="font-size:20px;font-weight:800;color:var(--accent);">EN</span>
-    <span class="lang-name">English</span>
-  </label>
-</div>
+<p class="wz-sub">{"ROSM will guide you through the initial setup." if lang_en else "ROSM ti guidera nella configurazione iniziale."}</p>
 <form method="POST" action="/setup?step=1">
-  <input type="hidden" name="language" id="langHidden" value="{"en" if lang_en else "it"}">
+  <input type="hidden" name="language" value="en">
   <div class="wz-actions">
     <button type="submit" class="btn btn-primary wz-btn">{"Next →" if lang_en else "Avanti →"}</button>
   </div>
 </form>
-<script>
-document.querySelectorAll('.lang-card input').forEach(function(r){{
-  r.addEventListener('change',function(){{
-    document.querySelectorAll('.lang-card').forEach(function(c){{c.classList.remove('lang-sel');}});
-    this.closest('.lang-card').classList.add('lang-sel');
-    document.getElementById('langHidden').value=this.value;
-  }});
-}});
-</script>
 <div style="margin-top:18px;border-top:1px solid var(--border);padding-top:14px;text-align:center;">
   <p style="font-size:11px;color:var(--text3);line-height:1.75;margin-bottom:5px;">
     {"ROSM is a completely free project. Have a suggestion or idea?" if lang_en
@@ -9596,17 +9559,6 @@ html,body{{height:100%;margin:0;background:var(--accent) !important;display:flex
     </div>
   </div>
 
-  <!-- ② Lingua — card compatta, dropdown con salvataggio immediato -->
-  <div class="settings-card" style="padding:16px 20px;">
-    <h3 style="margin-bottom:10px;">{T("Lingua interfaccia")}</h3>
-    <form method="POST" action="/settings/language">
-      <select name="language" onchange="this.form.submit()"
-              style="width:100%;box-sizing:border-box;font-size:13px;padding:7px 10px;">
-        <option value="it" {"selected" if not lang_en else ""}>IT — Italiano</option>
-        <option value="en" {"selected" if lang_en else ""}>EN — English</option>
-      </select>
-    </form>
-  </div>
 
   <!-- ③ Profilo -->
   <div class="settings-card">

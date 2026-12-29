@@ -7957,8 +7957,8 @@ html,body{{height:100%;margin:0;display:flex;align-items:center;justify-content:
     </div>
     <div style="font-size:12px;color:var(--text2);">
       {"Write to us at:" if lang_en else "Scrivici a:"}
-      <a href="mailto:Rosman.mail@icloud.com"
-         style="color:var(--accent);font-weight:700;text-decoration:none;">Rosman.mail@icloud.com</a>
+      <a href="mailto:Gilbert.gicana@outlook.ph"
+         style="color:var(--accent);font-weight:700;text-decoration:none;">Gilbert.gicana@outlook.ph</a>
     </div>
   </div>
 </div>
@@ -8602,8 +8602,8 @@ html,body{{height:100%;margin:0;display:flex;align-items:center;justify-content:
     {"ROSM is a completely free project. Have a suggestion or idea?" if lang_en
       else "ROSM e un progetto completamente gratuito. Hai un suggerimento o un'idea?"}
   </p>
-  <a href="mailto:Rosman.mail@icloud.com"
-     style="font-size:12px;color:var(--accent);font-weight:700;text-decoration:none;">Rosman.mail@icloud.com</a>
+  <a href="mailto:Gilbert.gicana@outlook.ph"
+     style="font-size:12px;color:var(--accent);font-weight:700;text-decoration:none;">Gilbert.gicana@outlook.ph</a>
   <p style="font-size:10px;color:var(--text3);margin-top:8px;line-height:1.65;">
     {"If you want, you could offer me a " if lang_en else "Se ti va, puoi offrirmi "}
     <span style="text-decoration:line-through;color:#e05252;font-style:italic;
@@ -15802,7 +15802,7 @@ function toggleRTM(){{
 
     <div style="font-size:12px;color:var(--text3);line-height:1.8;font-family:var(--sans);margin-bottom:22px;">
       {"ROSM is free and always will be — " if LANGUAGE=="en" else "ROSM e gratuito e lo sara per sempre — "}
-      <a href="mailto:Rosman.mail@icloud.com" style="color:var(--accent);">Rosman.mail@icloud.com</a>
+      <a href="mailto:Gilbert.gicana@outlook.ph" style="color:var(--accent);">Gilbert.gicana@outlook.ph</a>
       <br><span style="font-size:11px;">
         {"UI and code built with the help of " if LANGUAGE=="en" else "UI e codice sviluppati con il supporto di "}
         <span style="display:inline-block;background:#c05621;color:#fff;font-size:8px;

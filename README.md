@@ -45,4 +45,4 @@ GPLv3 — see [LICENSE](LICENSE).
 
 If ROSM is useful to you, you can [buy the author a beer on Ko-fi](https://ko-fi.com/rosm).
 
-Questions or feedback: Rosman.mail@icloud.com
+Questions or feedback: Gilbert.gicana@outlook.ph

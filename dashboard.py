@@ -8642,14 +8642,13 @@ document.querySelectorAll('.lang-card input').forEach(function(r){{
   <a href="mailto:Rosman.mail@icloud.com"
      style="font-size:12px;color:var(--accent);font-weight:700;text-decoration:none;">Rosman.mail@icloud.com</a>
   <p style="font-size:10px;color:var(--text3);margin-top:8px;line-height:1.65;">
-    If you want SCAN this QR
-    <span style="display:flex;gap:8px;margin-top:6px;align-items:center;">
-      <img src="https://user87850.na.imgto.link/public/20261229/ade503a23925c151164e67ab-8758.avif"
-           alt="Donation QR code" style="width:96px;height:96px;border-radius:6px;">
-      <img src="https://user87850.na.imgto.link/public/20261229/ba8b1d1dacf34b77e64cf041-8759.avif"
-           alt="Donation QR code" style="width:96px;height:96px;border-radius:6px;">
-    </span>
-    <span style="display:block;font-weight:700;margin-top:6px;">For Donation Only!</span>
+    {"If you want, you could offer me a " if lang_en else "Se ti va, puoi offrirmi "}
+    <span style="text-decoration:line-through;color:#e05252;font-style:italic;
+                 text-decoration-thickness:2px;text-decoration-color:#e05252;">{"a coffee" if lang_en else "un caffe"}</span>
+    <a href="https://buymeacoffee.com/rosm" target="_blank" rel="noopener"
+       style="text-decoration:none;color:inherit;">{" a beer" if lang_en else " una birra"}</a>
+    <span style="font-size:9px;"> {"(just kidding — but I am definitely more of a beer person)" if lang_en
+      else "(ovviamente si scherza — ma sono decisamente piu un tipo da birra)"}</span>
   </p>
 </div>"""
 
